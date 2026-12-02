@@ -32,10 +32,10 @@ pipeline {
                                     remoteDirectory: '/opt/docker',
                                     execCommand: '''
                                         cd /opt/docker
-                                        docker stop registerapp 2>/dev/null || true
-                                        docker rm registerapp 2>/dev/null || true
-                                        docker build -t regapp:v1 .
-                                        docker run -d --name registerapp -p 8087:8080 regapp:v1
+                                        sudo docker stop registerapp 2>/dev/null || true
+                                        sudo docker rm registerapp 2>/dev/null || true
+                                        sudo docker build -t regapp:v1 .
+                                        sudo docker run -d --name registerapp -p 8087:8080 regapp:v1
                                     '''
                                 )
                             ]
