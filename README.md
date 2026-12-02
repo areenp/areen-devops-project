@@ -1,48 +1,68 @@
-# areen-devops-project
+# End-to-End CI/CD Pipeline for Java Web Application using GitHub, Jenkins, Maven & Docker on AWS EC2
 
-An end-to-end automated Java build and containerized deployment pipeline built with **GitHub**, **Jenkins**, **Maven**, **Docker**, and **AWS EC2**.
+![Build Tool](https://img.shields.io/badge/Build-Apache%20Maven-C71A36?logo=apachemaven&logoColor=white)
+![CI/CD](https://img.shields.io/badge/CI%2FCD-Jenkins%20Pipeline-D24939?logo=jenkins&logoColor=white)
+![Container](https://img.shields.io/badge/Container-Docker%20%26%20Tomcat-2496ED?logo=docker&logoColor=white)
+![Cloud](https://img.shields.io/badge/Cloud-AWS%20EC2-FF9900?logo=amazonec2&logoColor=white)
+
+## Table of Contents
+1. [Project Overview]
+2. [System Architecture & CI/CD Workflow]
+3. [Technology Stack]
+4. [Repository Structure]
+5. [Infrastructure & Network Setup (AWS EC2)]
+6. [Step-by-Step Configuration Guide]
+7. [Pipeline Breakdown (`Jenkinsfile`)]
+8. [Verification & Accessing the Application]
+9. [Real-World Challenges & Troubleshooting Log]
+10. [Future Enhancements]
 
 ---
 
 ## Project Overview
 
-This project demonstrates how code changes pushed to a GitHub repository can automatically trigger a Jenkins pipeline to compile a Java application with Maven, package it with Docker, transfer build artifacts over SSH to a remote Docker host, and launch the updated container.
+This project demonstrates a complete, automated **Continuous Integration and Continuous Deployment (CI/CD)** pipeline built on **AWS EC2**. Whenever code changes are pushed to GitHub, **Jenkins** automatically pulls the repository, compiles and packages the Java web application into a deployable Web Application Archive (`webapp.war`) using **Apache Maven**, transfers the build artifact along with the `Dockerfile` over SSH to a separate **Docker Host EC2 instance**, builds a custom **Apache Tomcat** Docker image, and deploys the live containerized web application.
 
-### Key Highlights
-- **Source Control:** GitHub (`main` branch) with `Jenkinsfile` stored inside the repository.
-- **CI/CD Engine:** Jenkins Controller running automated pipeline stages and **Poll SCM** triggers.
-- **Build Tool:** Apache Maven (`mvn clean package`) with Java.
-- **Containerization & Deployment:** Docker image build and container execution on a dedicated remote Docker host via **Publish Over SSH**.
+The application itself is a **DevOps Learning User Registration Web Application** built with JSP, HTML5, and CSS3, served via Apache Tomcat inside a Docker container.
 
 ---
 
-## Architecture & Environment
+## System Architecture & CI/CD Workflow
 
-| Component | Role | Details |
-| :--- | :--- | :--- |
-| **GitHub Repository** | Source & Pipeline Code | Stores Java source code, `pom.xml`, `Dockerfile`, and `Jenkinsfile` |
-| **Jenkins Controller** | CI/CD Orchestration | Runs Checkout, Maven build, Docker image build, and SSH deployment |
-| **Docker Host** | Container Runtime | Builds/runs application containers inside `/opt/docker` |
-
----
-
-## Pipeline Workflow (`Jenkinsfile`)
-
-1. **Checkout:** Pulls the latest code and `Jenkinsfile` from GitHub.
-2. **Build with Maven:** Compiles source code and packages the artifact using `mvn clean package`.
-3. **Build Docker Image:** Builds the Docker image (`areen-devops-project:latest`) from the repository.
-4. **Run Container:** Executes a container build/run check during the pipeline flow.
-5. **Deploy to Docker Host:** Transfers `Dockerfile` and build artifacts (`target/*.jar`) over SSH using `sshPublisher`, stops/removes any previous `my-app` container, builds the image in `/opt/docker`, and starts the new container.
-
----
-
-## Repository Structure
+The architecture decouples the CI/build server from the runtime container host across two dedicated AWS EC2 instances:
 
 ```text
-areen-devops-project/
-├── src/
-│   └── ...               # Java application source code
-├── Dockerfile            # Container build instructions
-├── Jenkinsfile           # Declarative CI/CD pipeline definition
-├── pom.xml               # Maven project configuration and dependencies
-└── README.md             # Project documentation
++-------------------+       1. Git Push        +-----------------------------------+
+|                   | -----------------------> |                                   |
+|     Developer     |                          |        GitHub Repository          |
+|                   |                          |  (areenp/areen-devops-project)    |
++-------------------+                          +-----------------------------------+
+                                                                 |
+                                                                 | 2. Poll / Trigger Build
+                                                                 v
+                                               +-----------------------------------+
+                                               |      Jenkins Server (EC2 #1)      |
+                                               |  - Stage 1: Git Checkout          |
+                                               |  - Stage 2: Maven Clean Package   |
+                                               |    -> Generates target/webapp.war |
+                                               |  - Stage 3: Publish Over SSH      |
+                                               +-----------------------------------+
+                                                                 |
+                                                                 | 3. SCP/SSH Transfer
+                                                                 |    (webapp.war + Dockerfile)
+                                                                 v
+                                               +-----------------------------------+
+                                               |       Docker Host (EC2 #2)        |
+                                               |  - Directory: /opt/docker         |
+                                               |  - Stop/Remove Old Container      |
+                                               |  - Build Image: regapp:v1         |
+                                               |  - Run Container: registerapp     |
+                                               |    (Host 8087 -> Container 8080)  |
+                                               +-----------------------------------+
+                                                                 |
+                                                                 | 4. HTTP Access
+                                                                 v
+                                               +-----------------------------------+
+                                               |           End User Browser        |
+                                               | http://<EC2-PUBLIC-IP>:8087/webapp|
+                                               +-----------------------------------+
