@@ -23,7 +23,6 @@ pipeline {
                             transfers: [
                                 sshTransfer(
                                     sourceFiles: 'target/*.war, Dockerfile',
-                                    removePrefix: 'target',
                                     remoteDirectory: '/opt/docker',
                                     flatten: true,
                                     execCommand: '''
