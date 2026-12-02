@@ -66,3 +66,12 @@ The architecture decouples the CI/build server from the runtime container host a
                                                |           End User Browser        |
                                                | http://<EC2-PUBLIC-IP>:8087/webapp|
                                                +-----------------------------------+
+
+
+#Screeshots
+![AWS EC2 Jenkins Server](screenshots/01-ec2-jenkins-server.png)
+![Java & Git Setup on Jenkins Server](screenshots/02-jenkins-java-git-setup.png)
+![AWS EC2 Docker Host](screenshots/03-ec2-docker-host.png)
+![Jenkins Pipeline Job](screenshots/04-jenkins-pipeline-job.png)
+![Maven WAR Build & SSH Deployment Success](screenshots/05-maven-build-ssh-deploy-success.png)
+![Live DevOps Learning Registration App](screenshots/06-live-registration-app.png)
